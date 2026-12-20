@@ -20,7 +20,7 @@ GitHub Actions → Build OpenWrt PassWall bypass-router image → Run workflow�
 
 ## 镜像预置
 
-- LAN 静态 IP `192.168.8.2`，网关/DNS 指向主路由 `192.168.8.1`
+- LAN 静态 IP `192.168.8.252`，网关/DNS 指向主路由 `192.168.8.253`
   （网段不同改 `files/etc/uci-defaults/99-bypass-router` 前三行再构建）
 - DHCP / IPv6 通告关闭，不与主路由抢
 - PassWall 规则自动更新关、GitHub Proxy 空（加固口径）
@@ -31,9 +31,9 @@ GitHub Actions → Build OpenWrt PassWall bypass-router image → Run workflow�
 1. Proxmox 建 VM：单网卡 VirtIO 桥接 LAN，内存 1–2GB，
    磁盘导入 `*-generic-ext4-combined-efi.img.gz`（UEFI）或
    `*-generic-ext4-combined.img.gz`（BIOS），先打快照。
-2. 开机后浏览器开 `http://192.168.8.2`，设 root 密码。
+2. 开机后浏览器开 `http://192.168.8.252`，设 root 密码。
 3. PassWall 里加节点、开主开关；订阅自动更新保持关，手动更新。
-4. 客户端网关和 DNS 改为 `192.168.8.2`（或主路由 DHCP 下发）。
+4. 客户端网关和 DNS 改为 `192.168.8.252`（或主路由 DHCP 下发）。
 
 ## 升级
 
