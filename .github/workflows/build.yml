@@ -7,9 +7,16 @@ on:
         description: "OpenWrt release"
         default: "25.12.7"
         required: true
+  push:
+    branches: [main]
+    paths:
+      - "build.sh"
+      - "files/**"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
@@ -26,11 +33,33 @@ jobs:
       - name: Build image
         env:
           OPENWRT_VERSION: ${{ inputs.openwrt_version }}
-        run: bash ./build.sh
+        run: |
+          set -o pipefail
+          bash ./build.sh 2>&1 | tee build.log
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+      - name: Report failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo "Commit: ${{ github.sha }}"
+            echo '```'
+            tail -n 200 build.log
+            echo '```'
+          } > /tmp/issue.md
+          gh issue create --title "Build failed ${{ github.sha }}" --body-file /tmp/issue.md
       - name: Upload image
         uses: actions/upload-artifact@v4
         with:
-          name: openwrt-passwall-bypass-${{ inputs.openwrt_version }}
+          name: openwrt-passwall-bypass-${{ inputs.openwrt_version || '25.12.7' }}
           path: out/
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/')
