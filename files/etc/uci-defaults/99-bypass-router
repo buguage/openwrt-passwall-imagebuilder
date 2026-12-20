@@ -1,0 +1,16 @@
+#!/bin/sh
+# First-boot defaults for a bypass router (single NIC on the LAN).
+# Main router is assumed at 192.168.1.1; change these three lines if yours differs.
+uci set network.lan.ipaddr='192.168.1.2'
+uci set network.lan.gateway='192.168.1.1'
+uci set network.lan.dns='192.168.1.1'
+# do not compete with the main router for DHCP / IPv6 announcements
+uci set dhcp.lan.ignore='1'
+uci set dhcp.lan.ra='disabled'
+uci set dhcp.lan.dhcpv6='disabled'
+# PassWall hardening defaults: no automatic rule updates, no GitHub proxy
+uci -q delete passwall.@global_rules[0].update_week_mode
+uci -q delete passwall.@global_app[0].gh_proxy_url
+uci -q delete passwall.@global_rules[0].gh_proxy_url
+uci commit
+exit 0
