@@ -1,7 +1,9 @@
 #!/bin/sh
 # First-boot defaults for a bypass router (single NIC on the LAN).
 # Main router is assumed at 192.168.8.253; change these three lines if yours differs.
+uci set network.lan.proto='static'
 uci set network.lan.ipaddr='192.168.8.252'
+uci set network.lan.netmask='255.255.255.0'
 uci set network.lan.gateway='192.168.8.253'
 uci set network.lan.dns='192.168.8.253'
 # do not compete with the main router for DHCP / IPv6 announcements
