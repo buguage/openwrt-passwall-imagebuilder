@@ -33,7 +33,7 @@ src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-p
 src-git passwall_luci https://github.com/Openwrt-Passwall/openwrt-passwall.git^$PASSWALL_COMMIT
 EOF
 ./scripts/feeds update -a
-./scripts/feeds install luci-app-passwall luci-i18n-passwall-zh-cn geoview v2ray-geoip v2ray-geosite
+./scripts/feeds install luci-app-passwall luci-i18n-passwall-zh-cn geoview v2ray-geodata
 cat > .config <<'EOF'
 CONFIG_PACKAGE_luci-app-passwall=y
 CONFIG_PACKAGE_luci-i18n-passwall-zh-cn=y
@@ -65,7 +65,7 @@ make defconfig
 # official-feed deps are taken as official packages by ImageBuilder later.
 make package/luci-app-passwall/compile -j"$(nproc)" V=s
 # config-selected (not dependency) packages must be compiled explicitly
-for pkg in geoview v2ray-geoip v2ray-geosite; do
+for pkg in geoview v2ray-geodata; do
   make "package/$pkg/compile" -j"$(nproc)" V=s
 done
 
